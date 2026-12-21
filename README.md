@@ -1,3 +1,9 @@
+# IMPORTANT NOTE
+The setup of the repository is not complete yet, so that the compilation and/or application may not work as expected.
+As it is the first C++ project that has come to the point where it leaves the development directory, I just found out that resources either need to be embedded in the executable, or stay beside it.
+Which means that this part must be implemented, or else anyone downloading the project would need to manually copy the directory structure alongside the compiled executable.
+The changes will be made as soon as possible and commited here once ready.
+
 # Description
 
 PooLooP is a loop application that connects to JACK.
