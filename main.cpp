@@ -320,7 +320,7 @@ MyFrame::MyFrame() : wxFrame(nullptr, wxID_ANY, APPLICATION_NAME)
 	// Metronome click sound.
 	// This sound is played by wxWidgets and doesn't interact with JACK directly.
 	//soundMetronomeClick = new wxSound(METRONOME_CLICK_SOUND_PATH, false);
-	soundMetronomeClick = new wxSound(click_wav_len, click_wav);
+	soundMetronomeClick = new wxSound(assets_click_wav_len, assets_click_wav);
 	if(soundMetronomeClick->IsOk())
 	{
 		Logging::PrintLogMessage("The metronome click sound file has been successfully loaded.", LogMessageType::Information);
