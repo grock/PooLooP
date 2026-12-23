@@ -47,6 +47,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <fstream>
 
 /***********************************************************************
  *** wxWidgets includes.
@@ -55,6 +56,8 @@
 #include <wx/spinctrl.h>
 #include <wx/listctrl.h>
 #include <wx/sound.h>
+#include <wx/imagpng.h>
+#include <wx/stdpaths.h>
 
 /***********************************************************************
  *** Local includes.
@@ -63,6 +66,16 @@
 #include "logging.hpp"
 #include "sample.hpp"
 #include "jack.hpp"
+
+// Resources
+#include "Hack-Bold.h"
+#include "Hack-BoldItalic.h"
+#include "Hack-Italic.h"
+#include "Hack-Regular.h"
+#include "click.h"
+#include "metronome_click_signal.h"
+#include "pooloop_logo.h"
+#include "record_signal.h"
 
 /***********************************************************************
  *** Global constants.
@@ -125,6 +138,7 @@ class MyFrame : public wxFrame
 		void ToggleJackConnectDisconnectMenuItem(const bool pIsConnect);
 		void ShowHideMetronomeClickSignal(const bool isShown);
 		void ShowHideRecordSignal(const bool isShown);
+		std::string GetFontDataAsFilePath();
 		
 		// GUI controls
 		wxMenu *menuFile = nullptr;
@@ -196,9 +210,18 @@ MyFrame::MyFrame() : wxFrame(nullptr, wxID_ANY, APPLICATION_NAME)
 {
 	// Every pointer instanciated here will be automatically deleted once the window is destroyed.
 	
+	// For conversion of PNG images to resource.
+	wxImage::AddHandler(new wxPNGHandler);
+	
 	// Font.
-	wxFont::AddPrivateFont(FONT_PATH);
-	wxWindow::SetFont(wxFont(wxFontInfo(12).FaceName("Hack").Bold()));
+	//wxFont::AddPrivateFont(FONT_PATH);
+	//wxWindow::SetFont(wxFont(wxFontInfo(12).FaceName("Hack").Bold()));
+	std::string fontPath = GetFontDataAsFilePath();
+	if(fontPath != "")
+	{
+		wxFont::AddPrivateFont(fontPath);
+		wxWindow::SetFont(wxFont(wxFontInfo(12).FaceName("Hack").Bold()));
+	}
 	
 	// Menu and status bar controls.
 	menuFile = new wxMenu;
@@ -255,7 +278,9 @@ MyFrame::MyFrame() : wxFrame(nullptr, wxID_ANY, APPLICATION_NAME)
 	vBoxSizerPlay->Add(staticTextBeatCountNumber, wxSizerFlags(0).Align(wxALIGN_CENTER_HORIZONTAL));
 	gaugeBeatProgress = new wxGauge(this, wxControlIDs::ID_Beat_Progress, 100);
 	vBoxSizerPlay->Add(gaugeBeatProgress, wxSizerFlags(0).Expand());
-	wxBitmap clickImage(METRONOME_CLICK_SIGNAL_PATH, wxBITMAP_TYPE_PNG);
+	//wxBitmap clickImage(METRONOME_CLICK_SIGNAL_PATH, wxBITMAP_TYPE_PNG);
+	//bitmapMetronomeClickSignal = new wxStaticBitmap(this, wxControlIDs::ID_Metronome_Click_Signal, clickImage);
+	wxBitmap clickImage = wxBitmap::NewFromPNGData(assets_metronome_click_signal_png, assets_metronome_click_signal_png_len);
 	bitmapMetronomeClickSignal = new wxStaticBitmap(this, wxControlIDs::ID_Metronome_Click_Signal, clickImage);
 	vBoxSizerPlay->Add(bitmapMetronomeClickSignal, wxSizerFlags(1).Align(wxALIGN_CENTER_HORIZONTAL));
 	
@@ -280,7 +305,9 @@ MyFrame::MyFrame() : wxFrame(nullptr, wxID_ANY, APPLICATION_NAME)
 	vBoxSizerRecord->AddSpacer(10);
 	buttonDeleteSample = new wxButton(this, wxControlIDs::ID_Delete_Sample, "Delete sample");
 	vBoxSizerRecord->Add(buttonDeleteSample, wxSizerFlags(0).Expand());
-	wxBitmap image(LOGO_PATH, wxBITMAP_TYPE_PNG);
+	//wxBitmap image(LOGO_PATH, wxBITMAP_TYPE_PNG);
+	//bitmapLogo = new wxStaticBitmap(this, wxControlIDs::ID_Logo, image);
+	wxBitmap image = wxBitmap::NewFromPNGData(assets_pooloop_logo_png, assets_pooloop_logo_png_len);
 	bitmapLogo = new wxStaticBitmap(this, wxControlIDs::ID_Logo, image);
 	vBoxSizerRecord->Add(bitmapLogo, wxSizerFlags(1).Align(wxALIGN_CENTER_HORIZONTAL));
 	buttonDeleteAllSamples = new wxButton(this, wxControlIDs::ID_Delete_All_Samples, "Delete All Samples");
@@ -292,7 +319,8 @@ MyFrame::MyFrame() : wxFrame(nullptr, wxID_ANY, APPLICATION_NAME)
 	
 	// Metronome click sound.
 	// This sound is played by wxWidgets and doesn't interact with JACK directly.
-	soundMetronomeClick = new wxSound(METRONOME_CLICK_SOUND_PATH, false);
+	//soundMetronomeClick = new wxSound(METRONOME_CLICK_SOUND_PATH, false);
+	soundMetronomeClick = new wxSound(click_wav_len, click_wav);
 	if(soundMetronomeClick->IsOk())
 	{
 		Logging::PrintLogMessage("The metronome click sound file has been successfully loaded.", LogMessageType::Information);
@@ -971,4 +999,26 @@ void MyFrame::OnBeatCountChanged(wxCommandEvent& pEvent)
 void MyFrame::OnBeatsToRecordChanged(wxCommandEvent& pEvent)
 {
 	GlobalVariables::beatsToRecord = spinCtrlBeatsToRecord->GetValue();
+}
+
+/*
+ * Creates a file from the data contained in the .h file of the font.
+ * Since wxWidgets doesn't allow for loading a font from data, a file
+ * is created to be able to use AddPrivateFont and keep the font bundled
+ * into the executable.
+ */
+std::string MyFrame::GetFontDataAsFilePath()
+{
+	std::string fontPath = (wxStandardPaths::Get().GetTempDir() + "/" + FONT_PATH_DATA).ToStdString();
+	std::ofstream file(fontPath, std::ios::binary);
+	
+	if(!file)
+	{
+		return "";
+	}
+	
+	file.write(reinterpret_cast<const char*>(assets_ttf_hack_Hack_Bold_ttf), assets_ttf_hack_Hack_Bold_ttf_len);
+	file.close();
+	
+	return fontPath;
 }
