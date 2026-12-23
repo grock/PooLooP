@@ -87,11 +87,12 @@ const int WINDOW_HEIGHT = 500;
 // takes a filename as argument, but it seems that setting the directory also
 // work, and then the proper style (Bold, italic, etc) can be set in the
 // wxWindow::SetFont function.
-const std::string FONT_PATH = "Fonts/ttf-hack/";
-const std::string LOGO_PATH = "Images/pooloop_logo.png";
-const std::string METRONOME_CLICK_SOUND_PATH = "Sounds/click.wav";
-const std::string METRONOME_CLICK_SIGNAL_PATH = "Images/metronome_click_signal.png";
-const std::string RECORD_SIGNAL_PATH = "Images/record_signal.png";
+const std::string FONT_PATH = "assets/ttf-hack/";
+const std::string FONT_PATH_DATA = "pooloop_hack_font.ttf";
+//const std::string LOGO_PATH = "assets/pooloop_logo.png";
+//const std::string METRONOME_CLICK_SOUND_PATH = "assets/click.wav";
+//const std::string METRONOME_CLICK_SIGNAL_PATH = "assets/metronome_click_signal.png";
+//const std::string RECORD_SIGNAL_PATH = "assets/record_signal.png";
 
 // Volume.
 const float GAIN_DROP = 0.1;
