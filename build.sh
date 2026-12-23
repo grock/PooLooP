@@ -10,7 +10,7 @@ xxd -i assets/ttf-hack/Hack-Bold.ttf > Hack-Bold.h
 xxd -i assets/ttf-hack/Hack-BoldItalic.ttf > Hack-BoldItalic.h
 xxd -i assets/ttf-hack/Hack-Italic.ttf > Hack-Italic.h
 xxd -i assets/ttf-hack/Hack-Regular.ttf > Hack-Regular.h
-xxd -i assets/click.wav > ../click.h
+xxd -i assets/click.wav > click.h
 xxd -i assets/metronome_click_signal.png > metronome_click_signal.h
 xxd -i assets/pooloop_logo.png > pooloop_logo.h
 xxd -i assets/record_signal.png > record_signal.h
